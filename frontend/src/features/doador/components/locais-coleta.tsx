@@ -98,9 +98,9 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                       await navigator.clipboard.writeText(
                         enderecoParaCopiar({ ...localDoMapa, endereco }),
                       );
-                      toast.success("Endere?o copiado.");
+                      toast.success("Endereço copiado.");
                     } catch {
-                      toast.error("N?o foi poss?vel copiar o endere?o neste navegador.");
+                      toast.error("Não foi possível copiar o endereço neste navegador.");
                     }
                   }}
                 >
@@ -151,11 +151,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                   size="sm"
                   className="min-w-0 flex-1 justify-between bg-background text-primary"
                 >
-                  <a
-                    href={linkDoGoogleMaps({ ...localDoMapa, endereco })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={linkDoGoogleMaps(local)} target="_blank" rel="noopener noreferrer">
                     Google Maps <Navigation />
                   </a>
                 </Button>
@@ -165,12 +161,10 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                   className="min-w-0 flex-1 px-2"
                   onClick={async () => {
                     try {
-                      await navigator.clipboard.writeText(
-                        enderecoParaCopiar({ ...localDoMapa, endereco }),
-                      );
-                      toast.success("Endere?o copiado.");
+                      await navigator.clipboard.writeText(enderecoParaCopiar(local));
+                      toast.success("Endereço copiado.");
                     } catch {
-                      toast.error("N?o foi poss?vel copiar o endere?o neste navegador.");
+                      toast.error("Não foi possível copiar o endereço neste navegador.");
                     }
                   }}
                 >
