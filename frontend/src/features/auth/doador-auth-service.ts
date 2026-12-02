@@ -85,14 +85,20 @@ async function requisicao<T>(caminho: string, init?: RequestInit): Promise<T> {
     throw new ErroApi("Não foi possível conectar ao servidor. Tente novamente.", 0);
   }
 
-  const corpo = (await resposta.json().catch(() => ({}))) as { erro?: string };
+  const corpo: unknown = await resposta.json().catch(() => null);
+  const objetoValido = corpo !== null && typeof corpo === "object" && !Array.isArray(corpo);
 
   if (!resposta.ok) {
     throw new ErroApi(
-      corpo.erro ?? `A API respondeu com status ${resposta.status}.`,
+      objetoValido && "erro" in corpo && typeof corpo.erro === "string"
+        ? corpo.erro
+        : `A API respondeu com status ${resposta.status}.`,
       resposta.status,
     );
   }
+
+  if (!objetoValido)
+    throw new ErroApi("O servidor retornou uma resposta inválida. Tente novamente.", 502);
 
   return corpo as T;
 }
@@ -168,6 +174,39 @@ export async function enviarCarteiraDoador(arquivo: File) {
 
 export function excluirCarteiraDoador() {
   return requisicao<Doador>("/doador/carteira", comToken({ method: "DELETE" }));
+}
+
+export type GeneroDoacao = "homem" | "mulher";
+export type RegistroDoacao = { ano: number; mes: number; createdAt: string };
+export type HistoricoDoacoes = {
+  genero: GeneroDoacao | null;
+  totalDoacoes: number;
+  doacoes: RegistroDoacao[];
+};
+
+export async function buscarDoacoes() {
+  return requisicao<HistoricoDoacoes>("/doador/doacoes", comToken());
+}
+
+export function escolherGeneroDoacao(genero: GeneroDoacao) {
+  return requisicao<HistoricoDoacoes>(
+    "/doador/doacoes",
+    comToken({ method: "PATCH", body: JSON.stringify({ genero }) }),
+  );
+}
+
+export function registrarDoacao(ano: number, mes: number) {
+  return requisicao<HistoricoDoacoes>(
+    "/doador/doacoes",
+    comToken({ method: "POST", body: JSON.stringify({ ano, mes }) }),
+  );
+}
+
+export function removerDoacao(ano: number, mes: number) {
+  return requisicao<HistoricoDoacoes>(
+    "/doador/doacoes",
+    comToken({ method: "DELETE", body: JSON.stringify({ ano, mes }) }),
+  );
 }
 
 export function salvarToken(token: string) {

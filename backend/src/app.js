@@ -6,7 +6,14 @@ export function criarServidor() {
   return http.createServer((request, response) => {
     rotearApi(request, response).catch((error) => {
       console.error(error);
-      responder(response, error.status ?? 500, { erro: error.message || "Erro interno do servidor." });
+      const status =
+        Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+          ? error.status
+          : 500;
+      responder(response, status, {
+        erro:
+          status === 500 ? "Não foi possível concluir a operação. Tente novamente." : error.message,
+      });
     });
   });
 }

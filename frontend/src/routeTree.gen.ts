@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DoadorRouteRouteImport } from './routes/doador/route'
 import { Route as DoadorIndexRouteImport } from './routes/doador/index'
+import { Route as DoadorDoacoesRouteImport } from './routes/doador/doacoes'
 import { Route as DoadorPerfilRouteImport } from './routes/doador/perfil'
 import { Route as DoadorCadastroRouteImport } from './routes/doador_.cadastro'
 import { Route as DoadorLoginRouteImport } from './routes/doador_.login'
@@ -29,6 +30,11 @@ const DoadorRouteRoute = DoadorRouteRouteImport.update({
 const DoadorIndexRoute = DoadorIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => DoadorRouteRoute,
+} as any)
+const DoadorDoacoesRoute = DoadorDoacoesRouteImport.update({
+  id: '/doacoes',
+  path: '/doacoes',
   getParentRoute: () => DoadorRouteRoute,
 } as any)
 const DoadorPerfilRoute = DoadorPerfilRouteImport.update({
@@ -50,6 +56,7 @@ const DoadorLoginRoute = DoadorLoginRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/doador': typeof DoadorRouteRouteWithChildren
+  '/doador/doacoes': typeof DoadorDoacoesRoute
   '/doador/perfil': typeof DoadorPerfilRoute
   '/doador/cadastro': typeof DoadorCadastroRoute
   '/doador/login': typeof DoadorLoginRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/doador/doacoes': typeof DoadorDoacoesRoute
   '/doador/perfil': typeof DoadorPerfilRoute
   '/doador/cadastro': typeof DoadorCadastroRoute
   '/doador/login': typeof DoadorLoginRoute
@@ -66,6 +74,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/doador': typeof DoadorRouteRouteWithChildren
+  '/doador/doacoes': typeof DoadorDoacoesRoute
   '/doador/perfil': typeof DoadorPerfilRoute
   '/doador_/cadastro': typeof DoadorCadastroRoute
   '/doador_/login': typeof DoadorLoginRoute
@@ -76,16 +85,24 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/doador'
+    | '/doador/doacoes'
     | '/doador/perfil'
     | '/doador/cadastro'
     | '/doador/login'
     | '/doador/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/doador/perfil' | '/doador/cadastro' | '/doador/login' | '/doador'
+  to:
+    | '/'
+    | '/doador/doacoes'
+    | '/doador/perfil'
+    | '/doador/cadastro'
+    | '/doador/login'
+    | '/doador'
   id:
     | '__root__'
     | '/'
     | '/doador'
+    | '/doador/doacoes'
     | '/doador/perfil'
     | '/doador_/cadastro'
     | '/doador_/login'
@@ -122,6 +139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DoadorIndexRouteImport
       parentRoute: typeof DoadorRouteRoute
     }
+    '/doador/doacoes': {
+      id: '/doador/doacoes'
+      path: '/doacoes'
+      fullPath: '/doador/doacoes'
+      preLoaderRoute: typeof DoadorDoacoesRouteImport
+      parentRoute: typeof DoadorRouteRoute
+    }
     '/doador/perfil': {
       id: '/doador/perfil'
       path: '/perfil'
@@ -147,11 +171,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface DoadorRouteRouteChildren {
+  DoadorDoacoesRoute: typeof DoadorDoacoesRoute
   DoadorPerfilRoute: typeof DoadorPerfilRoute
   DoadorIndexRoute: typeof DoadorIndexRoute
 }
 
 const DoadorRouteRouteChildren: DoadorRouteRouteChildren = {
+  DoadorDoacoesRoute: DoadorDoacoesRoute,
   DoadorPerfilRoute: DoadorPerfilRoute,
   DoadorIndexRoute: DoadorIndexRoute,
 }

@@ -30,9 +30,7 @@ export function EditarDadosDialog({ doador, aoFechar }: EditarDadosDialogProps) 
   const [telefone, setTelefone] = useState(
     doador.telefone ? formatarTelefone(doador.telefone) : "",
   );
-  const [notificacoesEmail, setNotificacoesEmail] = useState(
-    doador.notificacoesEmail !== false,
-  );
+  const [notificacoesEmail, setNotificacoesEmail] = useState(doador.notificacoesEmail !== false);
   const [salvando, setSalvando] = useState(false);
 
   async function aoEnviar(evento: FormEvent<HTMLFormElement>) {

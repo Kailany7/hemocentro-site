@@ -306,7 +306,8 @@ Regras principais:
 | `/`                | Landing           | Hero, estoque de sangue, campanhas, cards de locais de coleta com links para o Google Maps, critérios de doação e sobre. Os dados vêm de `/api/estoques`, `/api/campanhas` e `/api/locais`, com dados fixos de fallback. |
 | `/doador/cadastro` | Criar conta       | Formulário de cadastro do doador (nome, e-mail, tipo sanguíneo, CPF, telefone e senha).                 |
 | `/doador/login`    | Entrar            | Login com e-mail e senha; guarda o token no `localStorage`.                                             |
-| `/doador`          | Área do doador    | Saudação, card "Próxima doação", campanhas ativas e locais de coleta. Exige login.                       |
+| `/doador`          | Área do doador    | Saudação, botão para o controle de doações, campanhas ativas e locais de coleta. Exige login.             |
+| `/doador/doacoes`  | Minhas doações    | Calendário de 12 meses, seleção homem/mulher e histórico de doações. Exige login.                         |
 | `/doador/perfil`   | Meu perfil        | Dados do doador, edição de nome/e-mail/telefone e troca de senha. Exige login.                           |
 
 A área do doador é protegida pelo layout `frontend/src/routes/doador/route.tsx`: sem token no
@@ -337,16 +338,14 @@ Regras:
 
 ## 8. Pendências
 
-### Card "Próxima doação" fictício (UC08)
+### Histórico de doações por mês
 
-O card "Próxima doação possível" em `/doador` ainda usa dados de exemplo. Em
-`frontend/src/features/doador/data/exemplo.ts`, a função `doadorComDadosReais` mantém `ultimaDoacao`,
-`proximaDoacaoPossivel` e `totalDoacoes` fixos, aproveitando do perfil apenas nome, e-mail e tipo
-sanguíneo.
+Na área `/doador`, o botão **Acessar minhas doações** abre `/doador/doacoes`. Nessa página, o doador
+seleciona homem ou mulher e registra os meses em que doou. Os registros ficam na coleção existente
+`Doacoes`: um documento por doador, com `doadorId`, nome, e-mail, meses marcados e `totalDoacoes`.
+A seleção fica em `generoDoacao` no cadastro.
+O calendário bloqueia os dois meses posteriores para homem e os três posteriores para mulher,
+inclusive na virada do ano. A API valida as mesmas regras; a marcação pode ser desfeita.
 
-Motivo: a API do doador não expõe histórico nem data da última doação — `/api/doador/perfil` devolve
-somente os dados cadastrais. Na página `/doador/perfil`, o componente `DadosDoador` recebe
-`ultimaDoacao={null}` e `totalDoacoes={null}` justamente por isso, em vez de inventar valores.
-
-Quando o histórico de doações existir na API, o card deve passar a consumir essa fonte e o arquivo de
-exemplo pode ser removido.
+Como o registro guarda apenas mês e ano, o bloqueio não calcula a data exata da próxima doação.
+A aptidão e o intervalo em dias devem ser confirmados com o hemocentro.

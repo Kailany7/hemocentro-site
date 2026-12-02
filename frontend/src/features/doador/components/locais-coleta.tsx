@@ -47,15 +47,17 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
 
         {!loading &&
           locaisDasCampanhas.map(({ campanha, endereco, localDoMapa }) => (
-            <a
+            <article
               key={`campanha-${campanha.id}`}
-              href={linkDoGoogleMaps({ ...localDoMapa, endereco })}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${campanha.titulo}: abrir no Google Maps (nova aba)`}
-              className="block rounded-xl border border-primary/30 bg-secondary/40 p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              className="rounded-xl border border-primary/30 bg-secondary/40 p-4 hover:border-primary"
             >
-              <div className="flex items-start gap-3">
+              <a
+                href={linkDoGoogleMaps({ ...localDoMapa, endereco })}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${campanha.titulo}: abrir no Google Maps (nova aba)`}
+                className="flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <MapPin className="size-5" />
                 </span>
@@ -72,7 +74,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                     </p>
                   )}
                 </div>
-              </div>
+              </a>
 
               <div className="mt-3 flex gap-2">
                 <Button
@@ -107,21 +109,23 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                   <Copy /> Copiar
                 </Button>
               </div>
-            </a>
+            </article>
           ))}
 
         {!loading &&
           !erro &&
           locais.map((local) => (
-            <a
+            <article
               key={local.id}
-              href={linkDoGoogleMaps(local)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${local.nome}: abrir no Google Maps (nova aba)`}
-              className="block rounded-xl border border-border bg-secondary/40 p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              className="rounded-xl border border-border bg-secondary/40 p-4 hover:border-primary"
             >
-              <div className="flex items-start gap-3">
+              <a
+                href={linkDoGoogleMaps(local)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${local.nome}: abrir no Google Maps (nova aba)`}
+                className="flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <MapPin className="size-5" />
                 </span>
@@ -142,7 +146,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                     </p>
                   )}
                 </div>
-              </div>
+              </a>
 
               <div className="mt-3 flex gap-2">
                 <Button
@@ -171,7 +175,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                   <Copy /> Copiar
                 </Button>
               </div>
-            </a>
+            </article>
           ))}
       </CardContent>
     </Card>

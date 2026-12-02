@@ -94,11 +94,7 @@ export function DadosDoador({
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Campo titulo="CPF" valor={cpf ? formatarCpf(cpf) : NAO_INFORMADO} icone={IdCard} />
-          <Campo
-            titulo="Tipo sanguíneo"
-            valor={tipoSanguineo}
-            icone={Droplets}
-          />
+          <Campo titulo="Tipo sanguíneo" valor={tipoSanguineo} icone={Droplets} />
           <Campo titulo="Status" valor={status ?? "Em triagem"} icone={ClipboardCheck} />
         </div>
       </section>

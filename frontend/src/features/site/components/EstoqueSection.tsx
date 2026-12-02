@@ -39,8 +39,8 @@ export function EstoqueSection({ items, loading }: EstoqueSectionProps) {
           </div>
           <div className="max-w-xs rounded-2xl border border-primary/20 bg-primary-soft px-4 py-3 shadow-brand">
             <p className="text-xs font-semibold leading-relaxed text-foreground">
-              Estes são os níveis públicos do estoque de sangue. Acompanhe a disponibilidade e
-              ajude a manter todos os tipos abastecidos.
+              Estes são os níveis públicos do estoque de sangue. Acompanhe a disponibilidade e ajude
+              a manter todos os tipos abastecidos.
             </p>
           </div>
         </div>

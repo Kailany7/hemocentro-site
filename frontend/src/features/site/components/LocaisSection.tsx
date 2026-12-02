@@ -90,14 +90,14 @@ export function LocaisSection({ campaigns, locations, loading }: LocaisSectionPr
                     onClick={async () => {
                       const endereco = enderecoParaCopiar(local);
                       if (!endereco) {
-                        toast.error("Endere?o n?o dispon?vel para copiar.");
+                        toast.error("Endereço não disponível para copiar.");
                         return;
                       }
                       try {
                         await navigator.clipboard.writeText(endereco);
-                        toast.success("Endere?o copiado.");
+                        toast.success("Endereço copiado.");
                       } catch {
-                        toast.error("N?o foi poss?vel copiar o endere?o neste navegador.");
+                        toast.error("Não foi possível copiar o endereço neste navegador.");
                       }
                     }}
                   >

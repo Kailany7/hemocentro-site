@@ -13,7 +13,7 @@ export function responder(response, status, body) {
 export async function lerBody(request, limiteBytes = 1024 * 1024) {
   const tamanhoDeclarado = Number(request.headers["content-length"] ?? 0);
   if (tamanhoDeclarado > limiteBytes) {
-    const erro = new Error("O arquivo excede o limite de 8 MB.");
+    const erro = new Error("O corpo da requisição excede o tamanho permitido.");
     erro.status = 413;
     throw erro;
   }
@@ -22,7 +22,7 @@ export async function lerBody(request, limiteBytes = 1024 * 1024) {
   for await (const parte of request) {
     tamanho += parte.length;
     if (tamanho > limiteBytes) {
-      const erro = new Error("O arquivo excede o limite de 8 MB.");
+      const erro = new Error("O corpo da requisição excede o tamanho permitido.");
       erro.status = 413;
       throw erro;
     }
@@ -31,8 +31,12 @@ export async function lerBody(request, limiteBytes = 1024 * 1024) {
   if (!partes.length) return {};
 
   try {
-    return JSON.parse(Buffer.concat(partes).toString("utf8"));
+    const corpo = JSON.parse(Buffer.concat(partes).toString("utf8"));
+    if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) throw new Error();
+    return corpo;
   } catch {
-    throw new Error("O corpo da requisicao precisa ser um JSON valido.");
+    throw Object.assign(new Error("Envie um objeto JSON válido no corpo da requisição."), {
+      status: 400,
+    });
   }
 }

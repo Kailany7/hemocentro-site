@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarCheck2 } from "lucide-react";
 import { useDoadorAuth } from "@/features/auth/use-doador-auth";
 import { CampanhasAtivas } from "@/features/doador/components/campanhas-ativas";
 import { LocaisColeta } from "@/features/doador/components/locais-coleta";
@@ -35,14 +36,29 @@ function AreaDoador() {
 
       <OrientacaoIntervaloDoacao />
 
+      <section className="mt-8 flex flex-col gap-5 rounded-2xl border border-primary/20 bg-card p-5 shadow-panel sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="flex items-start gap-4">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <CalendarCheck2 className="size-6" />
+          </span>
+          <div>
+            <h2 className="text-xl font-bold">Meu controle de doações</h2>
+            <p className="mt-1 max-w-lg text-base text-muted-foreground">
+              Registre os meses em que você doou e acompanhe seu histórico em um só lugar.
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/doador/doacoes"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-brand transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Acessar minhas doações
+        </Link>
+      </section>
+
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <CampanhasAtivas campanhas={campanhas} loading={loading} erro={erros.campanhas} />
-        <LocaisColeta
-          campanhas={campanhas}
-          locais={locais}
-          loading={loading}
-          erro={erros.locais}
-        />
+        <LocaisColeta campanhas={campanhas} locais={locais} loading={loading} erro={erros.locais} />
       </div>
     </div>
   );
