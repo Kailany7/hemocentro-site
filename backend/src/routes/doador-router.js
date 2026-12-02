@@ -1,6 +1,12 @@
 import { lerBody, responder } from "../http/http.js";
 import { autenticarDoador } from "../middlewares/autenticarDoador.js";
 import {
+  escolherGeneroDoacao,
+  listarDoacoes,
+  registrarDoacao,
+  removerDoacao,
+} from "../services/doacoes-service.js";
+import {
   alterarSenha,
   atualizarPerfil,
   buscarDoadorPorId,
@@ -16,6 +22,7 @@ const CAMINHOS = Object.freeze({
   perfil: "/api/doador/perfil",
   senha: "/api/doador/senha",
   carteira: "/api/doador/carteira",
+  doacoes: "/api/doador/doacoes",
 });
 
 export async function rotearDoador(request, response, url) {
@@ -29,6 +36,20 @@ export async function rotearDoador(request, response, url) {
 
   if (request.method === "POST" && caminho === CAMINHOS.login) {
     const resultado = await login(await lerBody(request));
+    responder(response, resultado.status, resultado.body);
+    return;
+  }
+
+  if (caminho === CAMINHOS.doacoes && ["GET", "PATCH", "POST", "DELETE"].includes(request.method)) {
+    if (!autenticarDoador(request, response)) return;
+    const resultado =
+      request.method === "GET"
+        ? await listarDoacoes(request.doadorId)
+        : request.method === "PATCH"
+          ? await escolherGeneroDoacao(request.doadorId, await lerBody(request))
+          : request.method === "POST"
+            ? await registrarDoacao(request.doadorId, await lerBody(request))
+            : await removerDoacao(request.doadorId, await lerBody(request));
     responder(response, resultado.status, resultado.body);
     return;
   }

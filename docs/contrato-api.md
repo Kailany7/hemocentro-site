@@ -209,6 +209,25 @@ Não é necessária chave de API.
 
 ## Autenticação e área do doador (UC06)
 
+### Histórico de doações
+
+As rotas abaixo exigem `Authorization: Bearer <token>`:
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| `GET` | `/api/doador/doacoes` | — | `200 { "genero": "homem" \| "mulher" \| null, "totalDoacoes": 1, "doacoes": [{ "ano": 2026, "mes": 3, "createdAt": "..." }] }` |
+| `PATCH` | `/api/doador/doacoes` | `{ "genero": "homem" \| "mulher" }` | Histórico atualizado |
+| `POST` | `/api/doador/doacoes` | `{ "ano": 2026, "mes": 3 }` | `201` com histórico atualizado |
+| `DELETE` | `/api/doador/doacoes` | `{ "ano": 2026, "mes": 3 }` | Histórico atualizado |
+
+Cada doador possui um documento na coleção existente `Doacoes`. Ele contém `doadorId` (`ObjectId`),
+`nome`, `email`, `meses` (lista de `{ ano, mes, createdAt }`) e `totalDoacoes` (tamanho da lista).
+O `_id` do documento é o `_id` do doador, impedindo duplicatas. A API também devolve
+`totalDoacoes` junto com o histórico. A escolha do intervalo
+fica em `generoDoacao` no documento do doador. A API rejeita meses futuros e marcações nos
+dois meses posteriores (homem) ou três meses posteriores (mulher), inclusive entre anos.
+O período é mensal: ele não substitui a conferência da data exata da última doação.
+
 - Coleção: `DoadoresCCadastro`.
 - O doador é identificado por `email` (único, sem diferenciar maiúsculas).
 - A senha é gravada como `senhaHash` (bcrypt, custo 10) e **nunca** aparece em nenhuma resposta.

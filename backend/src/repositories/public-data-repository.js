@@ -5,9 +5,7 @@ export async function listarEstoque() {
 }
 
 export async function listarCampanhas() {
-  return (
-    await obterColecao("Campanhas")
-  )
+  return (await obterColecao("Campanhas"))
     .find({
       ativo: { $ne: false },
       status: {
@@ -20,12 +18,15 @@ export async function listarCampanhas() {
 
 export async function listarLocais() {
   const [locaisFixos, unidadesMoveis] = await Promise.all([
-    (await obterColecao("LocaisColeta")).find({ ativo: { $ne: false } }).sort({ nome: 1 }).toArray(),
-    (await obterColecao("UnidadesMoveis")).find({ ativo: { $ne: false } }).sort({ nome: 1 }).toArray(),
+    (await obterColecao("LocaisColeta"))
+      .find({ ativo: { $ne: false } })
+      .sort({ nome: 1 })
+      .toArray(),
+    (await obterColecao("UnidadesMoveis"))
+      .find({ ativo: { $ne: false } })
+      .sort({ nome: 1 })
+      .toArray(),
   ]);
 
-  return [
-    ...locaisFixos,
-    ...unidadesMoveis.map((unidade) => ({ ...unidade, __movel: true })),
-  ];
+  return [...locaisFixos, ...unidadesMoveis.map((unidade) => ({ ...unidade, __movel: true }))];
 }

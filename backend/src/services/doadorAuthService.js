@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 import { env } from "../config/env.js";
 import { obterColecao } from "../database/mongodb.js";
+import { assinarUrlCarteira } from "./cloudinary-url.js";
 
 const COLECAO = "DoadoresCCadastro";
 const COLECAO_CARTEIRAS = "CarteirasUsuarios";
@@ -101,6 +102,13 @@ async function buscarCarteiraDoDoador(documento) {
     ).updateOne({ _id: documento._id }, { $unset: { carteira: "" } });
   }
 
+  if (
+    carteira?.url?.includes("/authenticated/") &&
+    ["image", "raw", "video"].includes(carteira.resourceType) &&
+    env.cloudinaryApiSecret
+  ) {
+    carteira.url = assinarUrlCarteira(carteira.url, carteira.resourceType, env.cloudinaryApiSecret);
+  }
   return carteira;
 }
 
@@ -109,30 +117,7 @@ async function perfilPublico(documento) {
 }
 
 function urlAutenticadaCloudinary(resultado) {
-  const url = new URL(resultado.secure_url);
-  const partes = url.pathname.split("/");
-  const indiceRecurso = partes.findIndex(
-    (parte, indice) =>
-      parte === resultado.resource_type && ["upload", "authenticated"].includes(partes[indice + 1]),
-  );
-  if (indiceRecurso < 0) {
-    throw new Error("Não foi possível identificar a URL da carteira enviada ao Cloudinary.");
-  }
-
-  if (partes[indiceRecurso + 2]?.startsWith("s--")) return url.toString();
-
-  const caminho = partes.slice(indiceRecurso + 2).join("/");
-  if (!caminho) {
-    throw new Error("A URL da carteira enviada ao Cloudinary está incompleta.");
-  }
-  const assinatura = createHash("sha1")
-    .update(`${caminho}${env.cloudinaryApiSecret}`)
-    .digest("base64url")
-    .slice(0, 8);
-  partes[indiceRecurso + 1] = "authenticated";
-  partes.splice(indiceRecurso + 2, 0, `s--${assinatura}--`);
-  url.pathname = partes.join("/");
-  return url.toString();
+  return assinarUrlCarteira(resultado.secure_url, resultado.resource_type, env.cloudinaryApiSecret);
 }
 
 function arquivoValido(mimeType, buffer) {
@@ -490,6 +475,14 @@ export async function atualizarPerfil(id, body) {
       returnDocument: "after",
     });
     if (!atualizado) return { status: 404, body: { erro: DOADOR_NAO_ENCONTRADO } };
+    if (alteracoes.nome !== undefined || alteracoes.email !== undefined) {
+      await (
+        await obterColecao("Doacoes")
+      ).updateOne(
+        { _id: documento._id },
+        { $set: { nome: atualizado.nome, email: atualizado.email } },
+      );
+    }
     return { status: 200, body: await perfilPublico(atualizado) };
   } catch (error) {
     if (error.code === 11000) return { status: 409, body: { erro: EMAIL_EM_USO } };

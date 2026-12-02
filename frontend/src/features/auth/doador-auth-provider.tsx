@@ -15,6 +15,8 @@ export function DoadorAuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [doador, setDoador] = useState<Doador | null>(null);
   const [carregando, setCarregando] = useState(true);
+  const [erroPerfil, setErroPerfil] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
   const sair = useCallback(() => {
     removerToken();
@@ -26,6 +28,8 @@ export function DoadorAuthProvider({ children }: { children: ReactNode }) {
   const atualizarDoador = useCallback((novo: Doador) => setDoador(novo), []);
 
   useEffect(() => {
+    setCarregando(true);
+    setErroPerfil(null);
     // Sem token não há o que carregar: volta para o login.
     if (!lerToken()) {
       void navigate({ to: "/doador/login", replace: true });
@@ -49,7 +53,10 @@ export function DoadorAuthProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        toast.error(erro instanceof Error ? erro.message : "Não foi possível carregar seu perfil.");
+        const mensagem =
+          erro instanceof Error ? erro.message : "Não foi possível carregar seu perfil.";
+        setErroPerfil(mensagem);
+        toast.error(mensagem);
       })
       .finally(() => {
         if (ativo) setCarregando(false);
@@ -58,7 +65,7 @@ export function DoadorAuthProvider({ children }: { children: ReactNode }) {
     return () => {
       ativo = false;
     };
-  }, [navigate]);
+  }, [navigate, tentativa]);
 
   const valor = useMemo(
     () => ({ doador, carregando, sair, atualizarDoador }),
@@ -73,5 +80,31 @@ export function DoadorAuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  if (erroPerfil) {
+    return (
+      <div className="landing flex min-h-screen items-center justify-center bg-background p-5">
+        <div className="max-w-md text-center" role="alert">
+          <h1 className="text-xl font-bold">Não foi possível carregar seu perfil</h1>
+          <p className="mt-3 text-muted-foreground">{erroPerfil}</p>
+          <div className="mt-5 flex justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setTentativa((valor) => valor + 1)}
+              className="rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground"
+            >
+              Tentar novamente
+            </button>
+            <button
+              type="button"
+              onClick={sair}
+              className="rounded-lg border border-border px-4 py-3 font-semibold"
+            >
+              Voltar ao login
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return <DoadorAuthContext.Provider value={valor}>{children}</DoadorAuthContext.Provider>;
 }

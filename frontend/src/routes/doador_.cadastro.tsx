@@ -14,11 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cadastrarDoador } from "@/features/auth/doador-auth-service";
-import {
-  apenasDigitos,
-  formatarTelefone,
-  telefoneValido,
-} from "@/lib/formatadores";
+import { apenasDigitos, formatarTelefone, telefoneValido } from "@/lib/formatadores";
 
 const TIPOS_SANGUINEOS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 

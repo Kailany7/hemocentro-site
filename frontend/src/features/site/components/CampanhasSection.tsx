@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  Flag,
-  MapPin,
-  Target,
-  X,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, Flag, MapPin, Target, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Campaign, CollectionLocation } from "../types/public-data";
 
@@ -143,9 +135,7 @@ export function CampanhasSection({ campaigns, locations, loading }: CampanhasSec
                     className="max-h-[75vh] size-full object-contain"
                   />
                 ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Esta campanha não possui imagem.
-                  </p>
+                  <p className="text-sm text-muted-foreground">Esta campanha não possui imagem.</p>
                 )}
               </div>
 

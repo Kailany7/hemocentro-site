@@ -47,15 +47,17 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
 
         {!loading &&
           locaisDasCampanhas.map(({ campanha, endereco, localDoMapa }) => (
-            <a
+            <article
               key={`campanha-${campanha.id}`}
-              href={linkDoGoogleMaps({ ...localDoMapa, endereco })}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${campanha.titulo}: abrir no Google Maps (nova aba)`}
-              className="block rounded-xl border border-primary/30 bg-secondary/40 p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              className="rounded-xl border border-primary/30 bg-secondary/40 p-4 hover:border-primary"
             >
-              <div className="flex items-start gap-3">
+              <a
+                href={linkDoGoogleMaps({ ...localDoMapa, endereco })}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${campanha.titulo}: abrir no Google Maps (nova aba)`}
+                className="flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <MapPin className="size-5" />
                 </span>
@@ -72,7 +74,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                     </p>
                   )}
                 </div>
-              </div>
+              </a>
 
               <div className="mt-3 flex gap-2">
                 <Button
@@ -98,30 +100,32 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                       await navigator.clipboard.writeText(
                         enderecoParaCopiar({ ...localDoMapa, endereco }),
                       );
-                      toast.success("Endere?o copiado.");
+                      toast.success("Endereço copiado.");
                     } catch {
-                      toast.error("N?o foi poss?vel copiar o endere?o neste navegador.");
+                      toast.error("Não foi possível copiar o endereço neste navegador.");
                     }
                   }}
                 >
                   <Copy /> Copiar
                 </Button>
               </div>
-            </a>
+            </article>
           ))}
 
         {!loading &&
           !erro &&
           locais.map((local) => (
-            <a
+            <article
               key={local.id}
-              href={linkDoGoogleMaps(local)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${local.nome}: abrir no Google Maps (nova aba)`}
-              className="block rounded-xl border border-border bg-secondary/40 p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              className="rounded-xl border border-border bg-secondary/40 p-4 hover:border-primary"
             >
-              <div className="flex items-start gap-3">
+              <a
+                href={linkDoGoogleMaps(local)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${local.nome}: abrir no Google Maps (nova aba)`}
+                className="flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <MapPin className="size-5" />
                 </span>
@@ -142,7 +146,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                     </p>
                   )}
                 </div>
-              </div>
+              </a>
 
               <div className="mt-3 flex gap-2">
                 <Button
@@ -151,11 +155,7 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                   size="sm"
                   className="min-w-0 flex-1 justify-between bg-background text-primary"
                 >
-                  <a
-                    href={linkDoGoogleMaps({ ...localDoMapa, endereco })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={linkDoGoogleMaps(local)} target="_blank" rel="noopener noreferrer">
                     Google Maps <Navigation />
                   </a>
                 </Button>
@@ -165,19 +165,17 @@ export function LocaisColeta({ campanhas, locais, loading, erro }: LocaisColetaP
                   className="min-w-0 flex-1 px-2"
                   onClick={async () => {
                     try {
-                      await navigator.clipboard.writeText(
-                        enderecoParaCopiar({ ...localDoMapa, endereco }),
-                      );
-                      toast.success("Endere?o copiado.");
+                      await navigator.clipboard.writeText(enderecoParaCopiar(local));
+                      toast.success("Endereço copiado.");
                     } catch {
-                      toast.error("N?o foi poss?vel copiar o endere?o neste navegador.");
+                      toast.error("Não foi possível copiar o endereço neste navegador.");
                     }
                   }}
                 >
                   <Copy /> Copiar
                 </Button>
               </div>
-            </a>
+            </article>
           ))}
       </CardContent>
     </Card>

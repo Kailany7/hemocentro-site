@@ -36,7 +36,7 @@ function PaginaInicial() {
     <div className="landing flex min-h-screen flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <Hero atualizadoEm={ultimaAtualizacaoEstoque} />
+        <Hero {...(ultimaAtualizacaoEstoque ? { atualizadoEm: ultimaAtualizacaoEstoque } : {})} />
         <EstoqueSection items={estoque} loading={loading} />
         <CampanhasSection campaigns={campanhas} locations={locais} loading={loading} />
         <LocaisSection campaigns={campanhas} locations={locais} loading={loading} />

@@ -13,6 +13,7 @@ const colecoes = Object.freeze([
   "LocaisColeta",
   "UnidadesMoveis",
   "NotificacoesLog",
+  "Doacoes",
 ]);
 
 async function garantirColecoes(database) {
@@ -65,9 +66,10 @@ async function garantirIndicesUnicos(database) {
   await Promise.all(
     indicesUnicos.map(({ colecao, campo, opcoes }) => {
       // Índice composto: campo no formato "a_b" vira { a: 1, b: 1 }.
-      const chaves = campo.includes("_") && campo !== "_id"
-        ? Object.fromEntries(campo.split("_").map((c) => [c, 1]))
-        : { [campo]: 1 };
+      const chaves =
+        campo.includes("_") && campo !== "_id"
+          ? Object.fromEntries(campo.split("_").map((c) => [c, 1]))
+          : { [campo]: 1 };
       return database.collection(colecao).createIndex(chaves, opcoes);
     }),
   );

@@ -1,9 +1,5 @@
 import { responder } from "../http/http.js";
-import {
-  obterCampanhas,
-  obterEstoque,
-  obterLocais,
-} from "../services/public-data-service.js";
+import { obterCampanhas, obterEstoque, obterLocais } from "../services/public-data-service.js";
 
 async function responderComDados(response, operacao) {
   try {

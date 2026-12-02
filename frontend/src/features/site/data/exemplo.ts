@@ -1,8 +1,4 @@
-import type {
-  Campaign,
-  CollectionLocation,
-  StockItem,
-} from "../types/public-data";
+import type { Campaign, CollectionLocation, StockItem } from "../types/public-data";
 
 // Dados fixos usados quando a API publica nao responde.
 export const ESTOQUE_FIXO: StockItem[] = [

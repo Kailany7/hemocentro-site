@@ -15,7 +15,9 @@ async function requisicao<T>(caminho: string, signal?: AbortSignal): Promise<T> 
     throw new Error(`A API respondeu com status ${resposta.status}.`);
   }
 
-  const corpo = (await resposta.json()) as { data: T };
+  const corpo = (await resposta.json()) as { data: T } | null;
+  if (!corpo || !Array.isArray(corpo.data))
+    throw new Error("Resposta inválida da API de dados públicos.");
   return corpo.data;
 }
 

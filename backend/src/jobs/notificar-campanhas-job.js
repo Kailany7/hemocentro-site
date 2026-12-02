@@ -2,8 +2,8 @@ import { obterColecao } from "../database/mongodb.js";
 import { enviarEmailCampanha } from "../services/email-service.js";
 import { env } from "../config/env.js";
 
-// Intervalo de verificação (padrão: 15 minutos).
-const INTERVALO_MS = env.notificacoesIntervaloMs ?? 15 * 60 * 1000;
+// Intervalo de verificação (padrão: 10 minutos).
+const INTERVALO_MS = env.notificacoesIntervaloMs ?? 10 * 60 * 1000;
 
 // Tamanho do lote de doadores por vez (evita sobrecarregar o Gmail).
 const TAMANHO_LOTE = 10;
@@ -13,6 +13,7 @@ const DELAY_ENTRE_LOTES_MS = 2000;
 
 // Rastreia o timestamp da última verificação para não reprocessar campanhas antigas.
 let ultimaVerificacao = null;
+let executando = false;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -29,11 +30,13 @@ function registrarLog(nivel, mensagem, extra = {}) {
 }
 
 async function enviarLote(doadores, campanha, colLog) {
+  let sucesso = true;
   for (const doador of doadores) {
     // Dupla verificação: evita envio duplicado em caso de reinício ou crash.
     const jaEnviado = await colLog.findOne({
       campanhaId: campanha._id,
       doadorId: doador._id,
+      status: "enviado",
     });
 
     if (jaEnviado) continue;
@@ -51,6 +54,7 @@ async function enviarLote(doadores, campanha, colLog) {
 
       registrarLog("info", `E-mail enviado para ${doador.email} (campanha: ${campanha.titulo})`);
     } catch (erro) {
+      sucesso = false;
       await colLog.insertOne({
         campanhaId: campanha._id,
         doadorId: doador._id,
@@ -63,9 +67,10 @@ async function enviarLote(doadores, campanha, colLog) {
       registrarLog("erro", `Falha ao notificar ${doador.email}:`, { erro: erro.message });
     }
   }
+  return sucesso;
 }
 
-async function verificarEEnviar() {
+export async function verificarEEnviar() {
   const agora = new Date();
 
   // Na primeira execução, processa campanhas criadas na última hora
@@ -112,13 +117,17 @@ async function verificarEEnviar() {
     return;
   }
 
-  registrarLog("info", `Notificando ${doadores.length} doador(es) sobre ${novasCampanhas.length} campanha(s).`);
+  registrarLog(
+    "info",
+    `Notificando ${doadores.length} doador(es) sobre ${novasCampanhas.length} campanha(s).`,
+  );
 
+  let sucesso = true;
   for (const campanha of novasCampanhas) {
     // Processa em lotes para não sobrecarregar o Gmail.
     for (let i = 0; i < doadores.length; i += TAMANHO_LOTE) {
       const lote = doadores.slice(i, i + TAMANHO_LOTE);
-      await enviarLote(lote, campanha, colLog);
+      if (!(await enviarLote(lote, campanha, colLog))) sucesso = false;
 
       // Delay entre lotes (exceto no último).
       if (i + TAMANHO_LOTE < doadores.length) {
@@ -127,7 +136,7 @@ async function verificarEEnviar() {
     }
   }
 
-  ultimaVerificacao = agora;
+  if (sucesso) ultimaVerificacao = agora;
 }
 
 export function iniciarJobNotificacoes() {
@@ -135,10 +144,14 @@ export function iniciarJobNotificacoes() {
 
   // Agenda verificações periódicas.
   setInterval(async () => {
+    if (executando) return;
+    executando = true;
     try {
       await verificarEEnviar();
     } catch (erro) {
       registrarLog("erro", "Erro inesperado no job de notificações:", { erro: erro.message });
+    } finally {
+      executando = false;
     }
   }, INTERVALO_MS);
 }
