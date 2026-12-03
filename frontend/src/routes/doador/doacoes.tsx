@@ -5,7 +5,7 @@ export const Route = createFileRoute("/doador/doacoes")({
   head: () => ({
     meta: [
       { title: "Minhas doações - HemoHelp" },
-      { name: "description", content: "Registre e acompanhe suas doações por mês." },
+      { name: "description", content: "Consulte e acompanhe suas doações por mês." },
     ],
   }),
   component: PaginaDoacoes,

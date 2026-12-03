@@ -4,8 +4,6 @@ import { toast } from "sonner";
 import {
   buscarDoacoes,
   escolherGeneroDoacao,
-  registrarDoacao,
-  removerDoacao,
   type GeneroDoacao,
   type HistoricoDoacoes,
 } from "@/features/auth/doador-auth-service";
@@ -91,7 +89,7 @@ export function ControleDoacoes() {
               Suas doações, mês a mês
             </h2>
             <p className="mt-2 text-base text-muted-foreground">
-              Marque os meses em que você doou sangue e acompanhe seu histórico ao longo do ano.
+              Consulte os meses em que você doou sangue e acompanhe seu histórico ao longo do ano.
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:min-w-64">
@@ -120,7 +118,7 @@ export function ControleDoacoes() {
             </div>
             <p className="mt-3 text-sm text-muted-foreground" role="status">
               {genero
-                ? `Intervalo de ${genero === "homem" ? "60" : "90"} dias: os ${genero === "homem" ? "2" : "3"} meses seguintes ficam bloqueados após cada marcação.`
+                ? `Intervalo de ${genero === "homem" ? "60" : "90"} dias: os ${genero === "homem" ? "2" : "3"} meses seguintes ficam bloqueados após cada doação registrada.`
                 : "Escolha uma opção para começar."}
             </p>
           </div>
@@ -203,31 +201,17 @@ export function ControleDoacoes() {
                 !!genero &&
                 marcadas.some((d) => Math.abs(posicao(d.ano, d.mes) - atual) < intervalo);
               const futura = atual > posicao(hoje.getFullYear(), hoje.getMonth() + 1);
-              const disponivel = !!genero && !bloqueada && !futura;
-              const desabilitada = salvando || (!marcada && !disponivel);
               const descricao = marcada
-                ? "Doação registrada · toque para remover"
+                ? "Doação registrada"
                 : futura
                   ? "Mês futuro"
                   : bloqueada
                     ? "Intervalo de espera"
-                    : !genero
-                      ? "Selecione homem ou mulher"
-                      : "Disponível para registrar";
+                    : "Sem doação registrada";
               return (
-                <button
+                <div
                   key={nome}
-                  type="button"
-                  disabled={desabilitada}
-                  aria-pressed={marcada}
-                  aria-label={`${nome} de ${ano}: ${marcada ? "doação registrada, ativar para remover" : descricao}`}
-                  onClick={() =>
-                    void executar(
-                      marcada ? () => removerDoacao(ano, mes) : () => registrarDoacao(ano, mes),
-                      marcada ? "Marcação removida." : `${nome} registrado no seu histórico.`,
-                    )
-                  }
-                  className={`flex min-h-32 w-full flex-col items-start rounded-2xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default ${marcada ? "border-success bg-success-soft hover:border-success hover:bg-success-soft/70" : bloqueada ? "border-border bg-muted/70" : futura || !genero ? "border-border bg-card" : "border-primary/30 bg-card hover:border-primary hover:bg-primary-soft/40"}`}
+                  className={`flex min-h-32 w-full flex-col items-start rounded-2xl border p-4 text-left ${marcada ? "border-success bg-success-soft" : bloqueada ? "border-border bg-muted/70" : futura || !genero ? "border-border bg-card" : "border-primary/30 bg-card"}`}
                 >
                   <span
                     className={`flex size-9 items-center justify-center rounded-xl ${marcada ? "bg-success text-white" : bloqueada ? "bg-secondary text-muted-foreground" : "bg-primary-soft text-primary"}`}
@@ -242,7 +226,7 @@ export function ControleDoacoes() {
                   </span>
                   <span className="mt-3 text-base font-bold">{nome}</span>
                   <span className="mt-1 text-sm text-muted-foreground">{descricao}</span>
-                </button>
+                </div>
               );
             })}
           </div>

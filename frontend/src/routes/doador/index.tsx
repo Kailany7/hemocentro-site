@@ -44,7 +44,7 @@ function AreaDoador() {
           <div>
             <h2 className="text-xl font-bold">Meu controle de doações</h2>
             <p className="mt-1 max-w-lg text-base text-muted-foreground">
-              Registre os meses em que você doou e acompanhe seu histórico em um só lugar.
+              Consulte os meses em que você doou e acompanhe seu histórico em um só lugar.
             </p>
           </div>
         </div>
